@@ -12,15 +12,6 @@ public enum UserRole implements ConvertibleEnum<Byte> {
         this.value = (byte) value;
     }
 
-    public static UserRole fromValue(byte value) {
-        for (UserRole level : UserRole.values()) {
-            if (level.value == value) {
-                return level;
-            }
-        }
-        throw new IllegalArgumentException("Invalid level value: " + value);
-    }
-
     public Byte getValue() {
         return value;
     }

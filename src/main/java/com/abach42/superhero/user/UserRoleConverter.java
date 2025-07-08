@@ -12,7 +12,6 @@ public class UserRoleConverter extends GenericEnumConverter<UserRole, Byte> {
             return null;
         }
 
-        // Use the static helper method for mapping legacy values
-        return UserRole.fromValue(dbData);
+        return fromValue(UserRole.class, dbData);
     }
 }
