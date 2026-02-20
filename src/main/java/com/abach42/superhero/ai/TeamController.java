@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Superhero API")
+@Tag(name = "Collect a team by embedding, getting relevance.")
 @RestController
 @RequestMapping(path = PathConfig.SUPERHEROES)
 @SecurityRequirement(name = "Bearer Authentication")
@@ -36,7 +36,7 @@ public class TeamController {
                     content = {
                             @Content(
                                     mediaType = "application/json",
-                                    schema = @Schema(implementation = SuperheroTeam.class)
+                                    schema = @Schema(implementation = SuperheroEmbeddedTeamDto.class)
                             )
                     }),
             @ApiResponse(
@@ -57,9 +57,12 @@ public class TeamController {
             )
     })
     @GetMapping("/team")
-    public SuperheroTeam recommendTeam(
-            @Parameter(description = "Description of the task for the team") @RequestParam String task,
-            @Parameter(description = "Requested size of the team") @RequestParam(defaultValue = "3") int teamSize) {
+    public SuperheroEmbeddedTeamDto recommendTeam(
+            @Parameter(description = "Description of the task for the team")
+            @RequestParam String task,
+
+            @Parameter(description = "Requested size of the team")
+            @RequestParam(defaultValue = "3") int teamSize) {
         return teamService.recommendTeam(task, teamSize);
     }
 }
