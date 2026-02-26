@@ -33,6 +33,8 @@ class DocumentServiceTest {
     @DisplayName("Should convert superhero to document")
     void shouldConvertSuperheroToDocument() {
         Superhero hero = TestStubs.getSuperheroStub();
+        Prompt promptStub = new Prompt();
+        when(promptService.generateSuperheroProfile(any(Superhero.class))).thenReturn(promptStub);
 
         when(promptService.generateSuperheroProfile(any(Superhero.class)))
                 .thenReturn(new Prompt("foo"));
