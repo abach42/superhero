@@ -83,7 +83,7 @@ and provide localhost, TLS at port 8443.
 
 * Run test by `bin/test.sh`.
 
-* Open database client on `psql postgresql://db:db@localhost:25432/db`.
+* Open database client on `psql postgresql://db:db@localhost:55432/db`.
 
 ## Endpoints
 
