@@ -47,7 +47,8 @@ class ChatServiceTest {
         Prompt heroPrompt = new Prompt("Candidate profile");
         Prompt teamPrompt = new Prompt("Final prompt");
 
-        given(teamService.retrieveEmbeddingTeam(eq(new Query("Rescue city", 9))))
+        // 9 * 1.4 = 12.6, rounded: the LLM gets more candidates than the team size
+        given(teamService.retrieveEmbeddingTeam(eq(new Query("Rescue city", 13))))
                 .willReturn(List.of(candidate));
         given(promptService.generateSuperheroProfile(hero)).willReturn(heroPrompt);
         given(promptService.generateContextualPrompt(new Query("Rescue city", 9),

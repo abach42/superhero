@@ -63,7 +63,30 @@ class TeamServiceTest {
         assertThat(result.taskDescription()).isEqualTo(task);
         assertThat(result.members()).hasSize(1);
         assertThat(result.members().get(0).relevance()).isEqualTo(0.9);
-        verify(vectorService).searchSimilarMatch(any());
+        verify(vectorService).searchSimilarMatch(new Query(task, teamSize * 2));
+    }
+
+    @Test
+    @DisplayName("Should fetch twice the team size but return only the team size")
+    void shouldOversampleAndLimitToTeamSize() {
+        String task = "save the world";
+        int teamSize = 1;
+        Document doc = mock(Document.class);
+        List<Document> docs = List.of(doc);
+        Superhero hero = TestStubs.getSuperheroStub();
+        List<Superhero> heroes = List.of(hero);
+        List<SemanticMatch> matches = new ArrayList<>(List.of(
+                new SemanticMatch(hero, 0.5), new SemanticMatch(hero, 0.9)));
+
+        given(vectorService.searchSimilarMatch(new Query(task, 2))).willReturn(docs);
+        given(documentService.getSuperheroId(doc)).willReturn(1L);
+        given(superheroService.retrieveSuperheroesInList(any())).willReturn(heroes);
+        given(documentService.generateSemanticMatches(docs, heroes)).willReturn(matches);
+
+        SuperheroEmbeddedTeamDto result = subject.recommendTeam(task, teamSize);
+
+        assertThat(result.members()).hasSize(1);
+        assertThat(result.members().get(0).relevance()).isEqualTo(0.9);
     }
 
     @Test

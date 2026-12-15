@@ -47,8 +47,8 @@ public class TeamService {
     public SuperheroEmbeddedTeamDto recommendTeam(String taskDescription, int teamSize) {
         Query query = new Query(taskDescription, teamSize);
         try {
-            //double up team size for more emphasize on skills.
-            List<SemanticMatch> matches = retrieveEmbeddingTeam(query);
+            // double up team size for more emphasis on skills
+            List<SemanticMatch> matches = retrieveEmbeddingTeam(query.oversample(2));
             matches = limitToTeamSize(teamSize, matches);
 
             return SuperheroEmbeddedTeamDto.fromSemanticMatches(taskDescription, matches);

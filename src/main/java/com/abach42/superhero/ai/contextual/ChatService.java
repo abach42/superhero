@@ -42,7 +42,8 @@ public class ChatService {
     }
 
     private List<SemanticMatch> getEmbeddingCandidates(Query query) {
-        return teamService.retrieveEmbeddingTeam(query);
+        // more candidates than team size, so the LLM can choose
+        return teamService.retrieveEmbeddingTeam(query.oversample(1.4));
     }
 
     private String getCandidate(SemanticMatch semanticMatch) {
