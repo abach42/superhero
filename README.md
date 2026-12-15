@@ -56,7 +56,7 @@ and provide localhost, TLS at port 8443.
 
 1. Get a token by authentication
 
-        GET https://localhost:8443/api/v1/login HTTP/1.1
+        GET https://localhost:8443/api/v1/auth/login HTTP/1.1
         Authorization: Basic admin@example.com foobar
 
 2. You will receive an authorization as JWT in payload of response body. 
