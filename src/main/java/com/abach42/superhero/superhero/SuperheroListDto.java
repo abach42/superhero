@@ -51,7 +51,7 @@ public record SuperheroListDto(
             Integer pageNumber,
             @Schema(
                     title = "total pages",
-                    description = "Number of total pages of actual task",
+                    description = "Number of total pages of actual query",
                     format = "integer",
                     accessMode = AccessMode.READ_ONLY
             )
@@ -65,7 +65,7 @@ public record SuperheroListDto(
             Integer pageSize,
             @Schema(
                     title = "total elements",
-                    description = "Number of total superheroes of task",
+                    description = "Number of total superheroes of query",
                     format = "integer",
                     accessMode = AccessMode.READ_ONLY
             )
