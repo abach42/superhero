@@ -37,7 +37,7 @@ public class JwtConfig {
     @Bean
     JwtDecoder jwtDecoder() {
         byte[] bytes = tokenSecret.getBytes();
-        SecretKeySpec originalKey = new SecretKeySpec(bytes, 0, bytes.length, "RSA");
+        SecretKeySpec originalKey = new SecretKeySpec(bytes, 0, bytes.length, "HmacSHA256");
 
         return NimbusJwtDecoder.withSecretKey(originalKey).macAlgorithm(MAC_ALGORITHM).build();
     }
