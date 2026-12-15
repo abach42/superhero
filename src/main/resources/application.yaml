@@ -4,12 +4,17 @@ com.abach42.superhero:
       http://localhost:3000,
       https://localhost:3001
     allowed-methods:
-      - '*'
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
     allowed-headers:
-      - '*'
-    exposed-headers:
-      - '*'
-    allow-credentials: true
+      - Authorization
+      - Content-Type
+    exposed-headers: []
+    allow-credentials: false
     maxAge: 3600
   security:
     jwt:
