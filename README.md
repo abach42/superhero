@@ -70,7 +70,7 @@ and provide localhost, TLS at port 8443.
   * user: admin@example.com
   * password: foobar
 * User role: 
-  * user: chris@example.com
+  * user: captain@example.com
   * password: foobar
 
 ## 🔧 Developing (using hot swapping of code)

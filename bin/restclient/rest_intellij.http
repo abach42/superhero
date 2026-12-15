@@ -20,7 +20,7 @@ Authorization: Bearer {{jwt}}
 
 ### Get token User
 GET {{domain}}/api/v1/auth/login HTTP/1.1
-Authorization: Basic chris@example.com foobar
+Authorization: Basic captain@example.com foobar
 
 > {% client.global.set("jwt", response.body.access_token);
   client.global.set("token", response.body.refresh_token); %}

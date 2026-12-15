@@ -22,7 +22,7 @@ Authorization: Bearer {{jwt}}
 ### Get token User
 #@name login
 GET {{domain}}/api/v1/auth/login HTTP/1.1
-Authorization: Basic chris@example.com foobar
+Authorization: Basic captain@example.com foobar
 
 
 ### Get token Admin
