@@ -3,7 +3,7 @@ services:
     image: pgvector/pgvector:pg18
     restart: always
     ports:
-      - "15432:5432"
+      - "55432:5432"
     environment:
       POSTGRES_USER: db
       POSTGRES_PASSWORD: db
