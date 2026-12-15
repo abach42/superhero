@@ -36,8 +36,7 @@ public class SecurityConfig {
         String securityMatcherPattern = PathConfig.BASE_URI + "/**";
 
         http.csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(
-                        session ->
+                .sessionManagement(session ->
                                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .securityMatcher(securityMatcherPattern)
                 .cors((cors) -> cors
