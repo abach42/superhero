@@ -11,25 +11,24 @@ if [ -f "$path/$keystore_file" ]; then
 fi
 
 
-# Determine the path for keytool depending on OS
-if [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    # Linux
-    keytool_path=$(which keytool)
-elif [[ "$OSTYPE" == "msys" || "$OSTYPE" == "mingw"* ]]; then
-    # Windows (MinGW)
-    keytool_path="$JAVA_HOME/bin/keytool.exe"
-else
-    echo " ⛔ Unsupported OS: Cannot locate keytool."
+# Locate keytool: prefer $JAVA_HOME, fall back to PATH (works on Linux, macOS, MinGW/MSYS, Cygwin)
+keytool_path=""
+for candidate in "$JAVA_HOME/bin/keytool" "$JAVA_HOME/bin/keytool.exe"; do
+    if [ -n "$JAVA_HOME" ] && [ -x "$candidate" ]; then
+        keytool_path="$candidate"
+        break
+    fi
+done
+if [ -z "$keytool_path" ]; then
+    keytool_path=$(command -v keytool || command -v keytool.exe)
+fi
+
+if [ -z "$keytool_path" ]; then
+    echo " ⛔ Error: keytool not found. Set JAVA_HOME or put keytool on the PATH."
     exit 1
 fi
 
-echo $keytool_path
-
-# Check if keytool is found
-if [ -f "\"$keytool_path\"" ]; then
-    echo " ⛔ Error: keytool not found. Make sure JAVA_HOME is set correctly."
-    exit 1
-fi
+echo " 🔧 keytool: $keytool_path"
 
 echo "The keystore file '$keystore_file' does not exist. Creating a new one..."
 
@@ -41,6 +40,8 @@ echo "The keystore file '$keystore_file' does not exist. Creating a new one..."
         -storetype PKCS12 \
         -keystore $path/$keystore_file \
         -validity 365 \
+        -dname "CN=localhost" \
+        -ext "SAN=dns:localhost,ip:127.0.0.1" \
         -storepass onlyForLocalhost123
 
 # Check if the keystore file exists 
