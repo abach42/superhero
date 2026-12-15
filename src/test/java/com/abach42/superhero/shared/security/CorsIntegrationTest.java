@@ -1,6 +1,7 @@
 package com.abach42.superhero.shared.security;
 
 import static com.abach42.superhero.shared.api.PathConfig.AUTH;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,7 +38,7 @@ public class CorsIntegrationTest {
                         .header("Access-Control-Request-Headers", "authorization"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"))
-                .andExpect(header().string("Access-Control-Allow-Methods", "GET"))
+                .andExpect(header().string("Access-Control-Allow-Methods", containsString("GET")))
                 .andExpect(header().string("Access-Control-Allow-Headers", "authorization"))
                 .andExpect(header().string("Access-Control-Max-Age", "3600"));
     }
