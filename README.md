@@ -23,6 +23,10 @@ feature of spring boot).
 * Deployment for static websites inside Springs Webserver, SPA
 * Optimized method security and project structure
 
+### ✨ New for 1.5.0
+* Richer skill representation for embeddings, more candidates for team search
+* Stricter CORS, database port 55432
+
 ### ✨ New for 1.1.0 
 * AI search for similar skills and team recommendations
 
