@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 public record SkillShortDto(
         @Schema(
                 title = "skill title",
-                example = "good_looks",
+                example = "strength",
                 description = "Skill of a superhero",
                 accessMode = AccessMode.READ_ONLY)
         @Null(groups = {OnUpdate.class, OnCreate.class})
