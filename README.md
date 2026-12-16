@@ -20,21 +20,11 @@ feature of spring boot).
 * Database postgres + docker
 * Pagination on listing
 * Soft delete for superhero and user, cleaning database scheduler (to be discussed)
-* Deployment for static websites inside Springs Webserver, SPA
-* Optimized method security and project structure
+* Deployment example for static websites inside Springs Webserver, SPA
+* AI search for similar skills and team recommendations
 
 ### ✨ New for 2.0.0
 * Spring Boot 4.2, Spring AI 2.1, Spring Shell 4, Jackson 3, Testcontainers 2
-* Renamed config keys: `server.error.*` is now `spring.web.error.*`, Ollama options moved from
-  `spring.ai.ollama.*.options.*` to `spring.ai.ollama.*.*`
-* pgvector settings are applied, AI calls are not retried (`spring.ai.retry.max-attempts: 1`)
-
-### ✨ New for 1.5.0
-* Richer skill representation for embeddings, more candidates for team search
-* Stricter CORS, database port 55432
-
-### ✨ New for 1.1.0 
-* AI search for similar skills and team recommendations
 
 ## 🚀 Start project in your docker environment
 
