@@ -1,7 +1,6 @@
 package com.abach42.superhero.ai.contextual;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -10,8 +9,6 @@ import com.abach42.superhero.ai.Query;
 import com.abach42.superhero.ai.SemanticMatch;
 import com.abach42.superhero.ai.TeamService;
 import com.abach42.superhero.testconfiguration.TestStubs;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -23,6 +20,8 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 class ChatServiceTest {
@@ -37,7 +36,7 @@ class ChatServiceTest {
 
     @Test
     @DisplayName("Should generate team response text from chat client")
-    void shouldGenerateTeamResponseText() throws JsonProcessingException {
+    void shouldGenerateTeamResponseText() throws JacksonException {
         ChatClient.Builder builder = Mockito.mock(ChatClient.Builder.class);
         ChatClient chatClient = Mockito.mock(ChatClient.class, RETURNS_DEEP_STUBS);
         given(builder.build()).willReturn(chatClient);

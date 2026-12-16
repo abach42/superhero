@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -41,9 +42,11 @@ class JwtClaimConfigTest {
 
         JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
 
-        assertThat(token.getAuthorities()).hasSize(1);
-        assertThat(token.getAuthorities().iterator().next().getAuthority()).isEqualTo(
-                "ROLE_USER");
+        // Spring Security 7 additionally grants the FACTOR_BEARER authority
+        assertThat(token.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .filteredOn(authority -> authority.startsWith(JwtClaimConfig.AUTHORITY_PREFIX))
+                .containsExactly("ROLE_USER");
     }
 
     @Test
@@ -55,9 +58,11 @@ class JwtClaimConfigTest {
 
         JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
 
-        assertThat(token.getAuthorities()).hasSize(1);
-        assertThat(token.getAuthorities().iterator().next().getAuthority()).isEqualTo(
-                "ROLE_ADMIN");
+        // Spring Security 7 additionally grants the FACTOR_BEARER authority
+        assertThat(token.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .filteredOn(authority -> authority.startsWith(JwtClaimConfig.AUTHORITY_PREFIX))
+                .containsExactly("ROLE_ADMIN");
     }
 
     private Jwt createJwtWithAuthorities(String authority) {

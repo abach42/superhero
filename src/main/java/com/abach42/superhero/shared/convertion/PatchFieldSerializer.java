@@ -1,17 +1,15 @@
 package com.abach42.superhero.shared.convertion;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class PatchFieldSerializer extends JsonSerializer<PatchField<?>> {
+public class PatchFieldSerializer extends ValueSerializer<PatchField<?>> {
 
     @Override
-    public void serialize(PatchField<?> value, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
+    public void serialize(PatchField<?> value, JsonGenerator gen, SerializationContext ctxt) {
         if (value.isPresent()) {
-            serializers.defaultSerializeValue(value.value(), gen);
+            ctxt.writeValue(gen, value.value());
         } else {
             // Missing values are typically omitted by Jackson if configured with @JsonInclude(Include.NON_ABSENT)
             // or if the field itself is null in the DTO.

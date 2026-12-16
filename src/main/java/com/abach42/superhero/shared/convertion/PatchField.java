@@ -1,9 +1,9 @@
 package com.abach42.superhero.shared.convertion;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import java.util.function.Consumer;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 @JsonDeserialize(using = PatchFieldDeserializer.class)
 @JsonSerialize(using = PatchFieldSerializer.class)

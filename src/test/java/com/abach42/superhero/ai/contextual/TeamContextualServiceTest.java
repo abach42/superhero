@@ -2,16 +2,12 @@ package com.abach42.superhero.ai.contextual;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
 
-import com.abach42.superhero.ai.Query;
 import com.abach42.superhero.ai.SemanticSearchException;
 import com.abach42.superhero.superhero.SuperheroService;
 import com.abach42.superhero.testconfiguration.TestStubs;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.converter.BeanOutputConverter;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 class TeamContextualServiceTest {
@@ -40,7 +38,7 @@ class TeamContextualServiceTest {
 
     @Test
     @DisplayName("Should map chat json result to contextual team dto")
-    void shouldMapChatResult() throws JsonProcessingException {
+    void shouldMapChatResult() throws JacksonException {
         TeamRagResponseDto teamRagResponseDto =
                 new TeamRagResponseDto(Set.of(1L), "Best fit");
         String promptResult = objectMapper.writeValueAsString(

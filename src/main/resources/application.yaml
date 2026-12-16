@@ -33,11 +33,6 @@ server:
     key-store: "classpath:.certs/abach42.superhero.p12"
     # credential use only for localhost (production: change and use .env)
     key-store-password: onlyForLocalhost123
-  error:
-    include-message: always
-    include-binding-errors: always
-    include-stacktrace: on-param
-    include-exception: false
   servlet:
     session:
       cookie:
@@ -55,6 +50,11 @@ spring:
     # For instance, relocating all resources to /resources/** can be achieved
     static-path-pattern: "/**"
   web:
+    error:
+      include-message: always
+      include-binding-errors: always
+      include-stacktrace: on-param
+      include-exception: false
     resources:
       # You can also customize the static resource locations, replacing the default values with a list of directory
       # locations). The root servlet context
@@ -65,24 +65,23 @@ spring:
       chat: ollama
     vectorstore:
       pgvector:
-      index-type: HNSW
-      distance-type: COSINE_DISTANCE
-      dimensions: 1024
-      max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024
+        max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
     ollama:
       base-url: http://localhost:11434
       embedding:
-        options:
-          model: mxbai-embed-large
+        model: mxbai-embed-large
       chat:
-        options:
-          model: mistral
-          format: json
-          temperature: 0.7
-      retry:
-        enabled: false
+        # the response format (JSON schema) is set per request in PromptService
+        model: mistral
+        temperature: 0.7
       init:
         pull-model-strategy: never
+    retry:
+      # a single attempt, no retries
+      max-attempts: 1
   shell:
     interactive:
       enabled: false

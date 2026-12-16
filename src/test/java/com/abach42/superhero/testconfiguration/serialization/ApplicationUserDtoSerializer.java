@@ -1,12 +1,11 @@
 package com.abach42.superhero.testconfiguration.serialization;
 
 import com.abach42.superhero.user.ApplicationUserDto;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
 import org.springframework.context.annotation.Profile;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
 /**
  * Custom serializer for the {@link ApplicationUserDto} class, to overcome password hiding in tests
@@ -15,16 +14,15 @@ import org.springframework.context.annotation.Profile;
  * custom serializer for handling {@link ApplicationUserDto} objects.
  */
 @Profile("test")
-public class ApplicationUserDtoSerializer extends JsonSerializer<ApplicationUserDto> {
+public class ApplicationUserDtoSerializer extends ValueSerializer<ApplicationUserDto> {
 
     @Override
     public void serialize(ApplicationUserDto value, JsonGenerator gen,
-            SerializerProvider serializers)
-            throws IOException {
+            SerializationContext ctxt) {
         gen.writeStartObject();
-        gen.writeStringField("email", value.email());
-        gen.writeStringField("password", value.password());
-        gen.writeStringField("role", value.role().name());
+        gen.writeStringProperty("email", value.email());
+        gen.writeStringProperty("password", value.password());
+        gen.writeStringProperty("role", value.role().name());
         gen.writeEndObject();
     }
 }

@@ -1,27 +1,24 @@
 package com.abach42.superhero.shared.convertion;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.deser.ContextualDeserializer;
-import java.io.IOException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ValueDeserializer;
 
-public class PatchFieldDeserializer extends JsonDeserializer<PatchField<?>> implements
-        ContextualDeserializer {
+public class PatchFieldDeserializer extends ValueDeserializer<PatchField<?>> {
 
     private JavaType valueType;
 
     @Override
-    public PatchField<?> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+    public PatchField<?> deserialize(JsonParser p, DeserializationContext ctxt) {
         // uses inner type (e.g. LocalDate) to parse value
         Object value = ctxt.readValue(p, valueType);
         return PatchField.of(value);
     }
 
     @Override
-    public JsonDeserializer<?> createContextual(DeserializationContext ctxt,
+    public ValueDeserializer<?> createContextual(DeserializationContext ctxt,
             BeanProperty property) {
         // extracts generic type T from PatchField<T>
         JavaType wrapperType = property.getType();

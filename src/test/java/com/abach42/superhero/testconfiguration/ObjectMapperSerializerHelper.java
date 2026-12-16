@@ -3,13 +3,12 @@ package com.abach42.superhero.testconfiguration;
 import com.abach42.superhero.testconfiguration.serialization.ApplicationUserDtoSerializer;
 import com.abach42.superhero.user.ApplicationUserDto;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 /**
  * Configuration class that helps set up a customized Jackson {@link ObjectMapper} for serialization
@@ -29,14 +28,15 @@ import org.springframework.context.annotation.Profile;
 public class ObjectMapperSerializerHelper {
 
     @Bean
-    public ObjectMapper superheroObjectMapper() {
+    public JsonMapper superheroObjectMapper() {
         SimpleModule simpleModule = new SimpleModule()
                 .addSerializer(ApplicationUserDto.class, new ApplicationUserDtoSerializer());
 
-        return new ObjectMapper()
-                .setSerializationInclusion(JsonInclude.Include.ALWAYS)
-                .registerModule(new JavaTimeModule())
-                .registerModule(new Jdk8Module())
-                .registerModule(simpleModule);
+        // Jackson 3 ships java.time and Optional support, no extra modules needed
+        return JsonMapper.builder()
+                .changeDefaultPropertyInclusion(
+                        incl -> incl.withValueInclusion(JsonInclude.Include.ALWAYS))
+                .addModule(simpleModule)
+                .build();
     }
 }

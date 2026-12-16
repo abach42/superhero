@@ -2,11 +2,11 @@ package com.abach42.superhero.ai.contextual;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 class TeamRagResponseConverterTest {
 
@@ -14,7 +14,7 @@ class TeamRagResponseConverterTest {
 
     @Test
     @DisplayName("Should create bean output converter for team rag response")
-    void shouldCreateOutputConverter() throws JsonProcessingException {
+    void shouldCreateOutputConverter() throws JacksonException {
         TeamRagResponseConverter subject = new TeamRagResponseConverter();
 
         var converter = subject.outputConverter();

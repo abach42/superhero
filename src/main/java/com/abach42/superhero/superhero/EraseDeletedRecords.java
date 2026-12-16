@@ -1,11 +1,11 @@
 package com.abach42.superhero.superhero;
 
 import org.springframework.context.annotation.Profile;
-import org.springframework.shell.standard.ShellComponent;
-import org.springframework.shell.standard.ShellMethod;
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.stereotype.Component;
 
 @Profile("!test")
-@ShellComponent
+@Component
 public class EraseDeletedRecords {
 
     DatabaseCleanupService databaseCleanupService;
@@ -14,7 +14,8 @@ public class EraseDeletedRecords {
         this.databaseCleanupService = databaseCleanupService;
     }
 
-    @ShellMethod("Manually start to erase records which are marked as deleted.")
+    @Command(name = "manually-erase-marked-as-deleted",
+            description = "Manually start to erase records which are marked as deleted.")
     public void manuallyEraseMarkedAsDeleted() {
         databaseCleanupService.eraseRecordsMarkedAsDeleted();
     }
