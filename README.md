@@ -1,5 +1,5 @@
 # 🦸‍♂️ Superhero Spring Boot RESTful API
-A RESTful API etude, using Spring 6.* , Spring Boot 3.* to find solutions and build tests as example 
+A RESTful API etude, using Spring 7.* , Spring Boot 4.* to find solutions and build tests as example 
 code and to store contacts of your superheroes.
 
 🚀 Start with `bin/start.sh` (see below)
@@ -22,6 +22,12 @@ feature of spring boot).
 * Soft delete for superhero and user, cleaning database scheduler (to be discussed)
 * Deployment for static websites inside Springs Webserver, SPA
 * Optimized method security and project structure
+
+### ✨ New for 2.0.0
+* Spring Boot 4.2, Spring AI 2.1, Spring Shell 4, Jackson 3, Testcontainers 2
+* Renamed config keys: `server.error.*` is now `spring.web.error.*`, Ollama options moved from
+  `spring.ai.ollama.*.options.*` to `spring.ai.ollama.*.*`
+* pgvector settings are applied, AI calls are not retried (`spring.ai.retry.max-attempts: 1`)
 
 ### ✨ New for 1.5.0
 * Richer skill representation for embeddings, more candidates for team search
