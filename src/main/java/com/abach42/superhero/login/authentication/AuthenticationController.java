@@ -74,4 +74,28 @@ public class AuthenticationController {
                 authentication);
         return ResponseEntity.ok().body(tokenResponseDto);
     }
+
+    @Operation(summary = "Authenticate to get a long-lived token for an MCP client (/mcp only)")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200", description = "Authenticated",
+                    content = @Content,
+                    headers = @Header(
+                            name = "Authorization",
+                            required = true,
+                            description = "Set email and password to Authorization header."
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized",
+                    content = @Content
+            )
+    })
+    @GetMapping("/mcp-token")
+    public ResponseEntity<TokenResponseDto> showMcpTokenByBasicAuth(
+            Authentication authentication) {
+        TokenResponseDto tokenResponseDto = authenticationService.createMcpToken(authentication);
+        return ResponseEntity.ok().body(tokenResponseDto);
+    }
 }

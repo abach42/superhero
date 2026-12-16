@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import com.abach42.superhero.login.token.JwtTokenGenerator;
+import com.abach42.superhero.login.token.McpTokenGenerator;
 import com.abach42.superhero.login.token.RefreshTokenGenerator;
 import com.abach42.superhero.login.token.TokenResponseDto;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,9 @@ class AuthenticationServiceTest {
     private RefreshTokenGenerator refreshTokenGenerator;
 
     @Mock
+    private McpTokenGenerator mcpTokenGenerator;
+
+    @Mock
     private Authentication authentication;
 
     @InjectMocks
@@ -35,7 +39,8 @@ class AuthenticationServiceTest {
 
     @BeforeEach
     void setUp() {
-        subject = new AuthenticationService(jwtTokenGenerator, refreshTokenGenerator);
+        subject = new AuthenticationService(jwtTokenGenerator, refreshTokenGenerator,
+                mcpTokenGenerator);
     }
 
     @Test
@@ -71,5 +76,19 @@ class AuthenticationServiceTest {
         TokenResponseDto result = subject.createNewTokenPair(authentication);
 
         assertThat(result.expires_in()).isEqualTo(expectedExpirationSeconds);
+    }
+
+    @Test
+    @DisplayName("should create a single mcp token without refresh token")
+    void shouldCreateMcpTokenWithoutRefreshToken() {
+        given(mcpTokenGenerator.generateToken(authentication)).willReturn("mcp-token");
+        given(mcpTokenGenerator.getExpirationMinutes()).willReturn(60);
+
+        TokenResponseDto result = subject.createMcpToken(authentication);
+
+        assertThat(result.access_token()).isEqualTo("mcp-token");
+        assertThat(result.token_type()).isEqualTo(TokenResponseDto.TokenType.BEARER);
+        assertThat(result.expires_in()).isEqualTo(3600);
+        assertThat(result.refresh_token()).isNull();
     }
 }

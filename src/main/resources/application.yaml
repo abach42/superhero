@@ -82,6 +82,24 @@ spring:
     retry:
       # a single attempt, no retries
       max-attempts: 1
+    mcp:
+      server:
+        # Streamable HTTP at /mcp, needs a token from /api/v1/auth/mcp-token
+        name: superhero
+        version: "@project.version@"
+        protocol: streamable
+        type: sync
+        # the explained team recommendation waits for the local language model
+        request-timeout: 120s
+        instructions: >
+          Read-only access to a database of superheroes, their skills and skill profiles.
+          Use search_similar_superheroes or recommend_team for semantic questions and
+          recommend_team_explained when a written reasoning is wanted.
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
   shell:
     interactive:
       enabled: false

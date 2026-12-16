@@ -31,8 +31,7 @@ public class SecurityConfig {
     @Order(1)
     SecurityFilterChain apiFilterChain(HttpSecurity http,
             Function<String, CorsConfigurationSource> generateCorsConfig,
-            Function<TokenPurpose, AuthorizationManager<RequestAuthorizationContext>> tokenAccess)
-            throws Exception {
+            Function<TokenPurpose, AuthorizationManager<RequestAuthorizationContext>> tokenAccess) {
         String securityMatcherPattern = PathConfig.BASE_URI + "/**";
 
         http.csrf(AbstractHttpConfigurer::disable)
@@ -43,6 +42,7 @@ public class SecurityConfig {
                         .configurationSource(generateCorsConfig.apply(securityMatcherPattern)))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(PathConfig.BASE_URI + "/auth/login").authenticated()
+                        .requestMatchers(PathConfig.AUTH + "/mcp-token").authenticated()
                         .requestMatchers(PathConfig.BASE_URI + "/auth/refresh-token")
                         .access(tokenAccess.apply(TokenPurpose.REFRESH))
                         .requestMatchers(PathConfig.BASE_URI + "/**")
@@ -54,6 +54,28 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults())
                 .headers((headers) -> headers
                         .frameOptions(FrameOptionsConfig::sameOrigin));
+
+        return http.build();
+    }
+
+    /**
+     * MCP endpoint for AI clients. Accepts only a token of purpose {@link TokenPurpose#MCP}, so
+     * neither a short-lived JWT nor a refresh token can be used here, and an MCP token cannot be
+     * used on the REST API. Authorization happens here and not per tool, because MCP tool calls
+     * may run outside the request thread.
+     */
+    @Bean
+    @Order(0)
+    SecurityFilterChain mcpFilterChain(HttpSecurity http,
+            Function<TokenPurpose, AuthorizationManager<RequestAuthorizationContext>> tokenAccess) {
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .securityMatcher(PathConfig.MCP, PathConfig.MCP + "/**")
+                .authorizeHttpRequests(authorize -> authorize
+                        .anyRequest().access(tokenAccess.apply(TokenPurpose.MCP)))
+                .oauth2ResourceServer((oauth2) -> oauth2
+                        .jwt(Customizer.withDefaults()));
 
         return http.build();
     }
@@ -78,7 +100,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
-    SecurityFilterChain errorResourceFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain errorResourceFilterChain(HttpSecurity http) {
         return http
                 .securityMatchers(matchers -> matchers
                         .requestMatchers("/error", "/error/**"))
@@ -90,7 +112,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(3)
-    SecurityFilterChain documentationResourceFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain documentationResourceFilterChain(HttpSecurity http) {
         http.cors(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/chart.html", "/favicon.ico", "/swagger-ui/**",

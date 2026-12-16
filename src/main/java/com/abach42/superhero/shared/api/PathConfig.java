@@ -15,4 +15,5 @@ public final class PathConfig {
     public static final String SUPERHEROES = BASE_URI + "/superheroes";
     public static final String SKILL_PROFILES = SUPERHEROES + "/{superheroId}" + "/skill-profiles";
     public static final String SKILLS = BASE_URI + "/skills";
+    public static final String MCP = "/mcp";
 }
