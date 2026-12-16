@@ -22,6 +22,10 @@ feature of spring boot).
 * Soft delete for superhero and user, cleaning database scheduler (to be discussed)
 * Deployment example for static websites inside Springs Webserver, SPA
 * AI search for similar skills and team recommendations
+* MCP server for AI clients
+
+### ✨ New for 2.1.0
+* MCP server at `/mcp` (read-only tools), token by `GET /api/v1/auth/mcp-token`
 
 ### ✨ New for 2.0.0
 * Spring Boot 4.2, Spring AI 2.1, Spring Shell 4, Jackson 3, Testcontainers 2
