@@ -24,6 +24,9 @@ feature of spring boot).
 * AI search for similar skills and team recommendations
 * MCP server for AI clients
 
+### 🐛 Fixed in 2.1.1
+* `login` and `mcp-token` accept Basic auth only, a bearer token can no longer get fresh tokens
+
 ### ✨ New for 2.1.0
 * MCP server at `/mcp` (read-only tools), token by `GET /api/v1/auth/mcp-token`
 
