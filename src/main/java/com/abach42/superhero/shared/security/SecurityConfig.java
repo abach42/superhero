@@ -41,12 +41,10 @@ public class SecurityConfig {
                 .cors((cors) -> cors
                         .configurationSource(generateCorsConfig.apply(securityMatcherPattern)))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(PathConfig.BASE_URI + "/auth/login").authenticated()
-                        .requestMatchers(PathConfig.AUTH + "/mcp-token").authenticated()
                         .requestMatchers(PathConfig.BASE_URI + "/auth/refresh-token")
-                        .access(tokenAccess.apply(TokenPurpose.REFRESH))
+                            .access(tokenAccess.apply(TokenPurpose.REFRESH))
                         .requestMatchers(PathConfig.BASE_URI + "/**")
-                        .access(tokenAccess.apply(TokenPurpose.AUTH))
+                            .access(tokenAccess.apply(TokenPurpose.AUTH))
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer((oauth2) -> oauth2
@@ -54,6 +52,28 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults())
                 .headers((headers) -> headers
                         .frameOptions(FrameOptionsConfig::sameOrigin));
+
+        return http.build();
+    }
+
+    /**
+     * Token endpoints that issue new tokens from a password login. This chain knows only basic
+     * auth, so a bearer token (access, refresh or MCP token) is not read here and cannot be traded
+     * for fresh tokens. New tokens from a refresh token come from the refresh endpoint only.
+     */
+    @Bean
+    @Order(0)
+    SecurityFilterChain loginFilterChain(HttpSecurity http,
+            Function<String, CorsConfigurationSource> generateCorsConfig) {
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .securityMatcher(PathConfig.AUTH + "/login", PathConfig.AUTH + "/mcp-token")
+                .cors((cors) -> cors
+                        .configurationSource(generateCorsConfig.apply(PathConfig.AUTH + "/**")))
+                .authorizeHttpRequests(authorize -> authorize
+                        .anyRequest().authenticated())
+                .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }

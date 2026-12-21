@@ -67,6 +67,8 @@ and provide localhost, TLS at port 8443.
 
 2. You will receive an authorization as JWT in payload of response body. 
 
+   `login` and `mcp-token` accept Basic auth only. A bearer token (access, refresh or MCP token) is not read there and gets `401`, so no token can be traded for fresh ones. New tokens from a refresh token come from `refresh-token` only.
+
 3. Use JWT 
 
         GET https://localhost:8443/api/v1/superheroes HTTP/1.1

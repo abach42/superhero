@@ -21,9 +21,14 @@ Authorization: Bearer {{jwt}}
 ### Get mcp token
 GET {{domain}}/api/v1/auth/mcp-token HTTP/1.1
 Accept: application/json
-Authorization: Bearer {{jwt}}
+Authorization: Basic admin@example.com foobar
 
 > {% client.global.set("mcp-token", response.body.access_token); %}
+
+### Get mcp token with jwt does not work
+GET {{domain}}/api/v1/auth/mcp-token HTTP/1.1
+Accept: application/json
+Authorization: Bearer {{jwt}}
 
 ### Get token User
 GET {{domain}}/api/v1/auth/login HTTP/1.1

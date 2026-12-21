@@ -19,6 +19,19 @@ GET {{domain}}/api/v1/superheroes/6 HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{jwt}}
 
+### Get mcp token
+# @name mcp
+GET {{domain}}/api/v1/auth/mcp-token HTTP/1.1
+Accept: application/json
+Authorization: Basic admin@example.com foobar
+
+@mcpToken = {{mcp.response.body.access_token}}
+
+### Get mcp token with jwt does not work
+GET {{domain}}/api/v1/auth/mcp-token HTTP/1.1
+Accept: application/json
+Authorization: Bearer {{jwt}}
+
 ### Get token User
 #@name login
 GET {{domain}}/api/v1/auth/login HTTP/1.1

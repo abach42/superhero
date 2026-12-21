@@ -6,18 +6,25 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.abach42.superhero.login.token.JwtTokenGenerator;
+import com.abach42.superhero.login.token.McpTokenGenerator;
+import com.abach42.superhero.login.token.RefreshTokenGenerator;
 import com.abach42.superhero.login.token.TokenResponseDto;
 import com.abach42.superhero.testconfiguration.TestContainerConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.annotation.DirtiesContext;
@@ -41,6 +48,15 @@ public class AuthenticationControllerIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JwtTokenGenerator jwtTokenGenerator;
+
+    @Autowired
+    private RefreshTokenGenerator refreshTokenGenerator;
+
+    @Autowired
+    private McpTokenGenerator mcpTokenGenerator;
 
     @Test
     @DisplayName("Admin should be able to receive a jwt")
@@ -156,5 +172,23 @@ public class AuthenticationControllerIntegrationTest {
 
         return objectMapper.readValue(result.getResponse().getContentAsString(),
                 TokenResponseDto.class);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"login", "mcp-token"})
+    @DisplayName("Token endpoints issue tokens only for a basic login, never for a bearer jwt")
+    @WithAnonymousUser
+    void tokenEndpointRejectsBearerJwt(String endpoint) throws Exception {
+        Authentication user = UsernamePasswordAuthenticationToken.authenticated(
+                "user@example.com", null, null);
+        String uri = UriComponentsBuilder.fromPath(AUTH).pathSegment(endpoint).toUriString();
+
+        for (String token : new String[]{
+                jwtTokenGenerator.generateToken(user),
+                refreshTokenGenerator.generateToken(user),
+                mcpTokenGenerator.generateToken(user)}) {
+            mockMvc.perform(get(uri).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                    .andExpect(status().isUnauthorized());
+        }
     }
 }
