@@ -89,6 +89,13 @@ and provide localhost, TLS at port 8443.
   - Postgres database will be started and fully initialized in a docker container.
   - Spring-boot will be started.
 
+* Start application without the language model (Ollama), e.g. to test auth or plain REST:
+
+        ./mvnw spring-boot:run "-Dspring-boot.run.jvmArguments=-Dspring.docker.compose.file=src/main/resources/oci/db/docker-compose.yml"
+
+  - Only the Postgres container is started, AI search and team recommendations will not work.
+  - Pass the setting as system property (`jvmArguments`), not as program argument: Spring Shell reads program arguments as a command and stops the application.
+
 * Run test by `bin/test.sh`.
 
 * Open database client on `psql postgresql://db:db@localhost:55432/db`.
