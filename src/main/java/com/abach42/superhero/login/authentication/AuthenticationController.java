@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Authentication")
-@SecurityRequirement(name = "basicAuth")
 @RestController
 @RequestMapping(path = PathConfig.AUTH)
 public class AuthenticationController {
@@ -28,6 +27,7 @@ public class AuthenticationController {
     }
 
     @Operation(summary = "Authenticate to get authorization")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200", description = "Authenticated",
@@ -52,6 +52,7 @@ public class AuthenticationController {
     }
 
     @Operation(summary = "Send a refresh token, get a new jwt")
+    @SecurityRequirement(name = "Bearer Authentication")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200", description = "Authenticated",
@@ -76,6 +77,7 @@ public class AuthenticationController {
     }
 
     @Operation(summary = "Authenticate to get a long-lived token for an MCP client (/mcp only)")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200", description = "Authenticated",

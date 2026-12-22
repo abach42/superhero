@@ -12,6 +12,8 @@ import com.abach42.superhero.login.token.McpTokenGenerator;
 import com.abach42.superhero.login.token.RefreshTokenGenerator;
 import com.abach42.superhero.login.token.TokenResponseDto;
 import com.abach42.superhero.testconfiguration.TestContainerConfiguration;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Tags;
@@ -34,6 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Tags(value = {@Tag("integration"), @Tag("auth")})
@@ -203,5 +206,27 @@ public class AuthenticationControllerIntegrationTest {
             mockMvc.perform(get(uri).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                     .andExpect(status().isUnauthorized());
         }
+    }
+
+    @Test
+    @DisplayName("OpenAPI shows basic auth for login and mcp-token, bearer for refresh-token")
+    @WithAnonymousUser
+    void openApiShowsSecurityPerAuthEndpoint() throws Exception {
+        String body = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode paths = objectMapper.readTree(body).get("paths");
+
+        assertThat(securityOf(paths, AUTH + "/login")).containsExactly("basicAuth");
+        assertThat(securityOf(paths, AUTH + "/mcp-token")).containsExactly("basicAuth");
+        assertThat(securityOf(paths, AUTH + "/refresh-token"))
+                .containsExactly("Bearer Authentication");
+    }
+
+    private static List<String> securityOf(JsonNode paths, String path) {
+        List<String> schemes = new ArrayList<>();
+        paths.get(path).get("get").get("security")
+                .forEach(requirement -> requirement.propertyNames().forEach(schemes::add));
+        return schemes;
     }
 }
