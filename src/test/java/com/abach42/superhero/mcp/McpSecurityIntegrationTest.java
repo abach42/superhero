@@ -72,12 +72,12 @@ class McpSecurityIntegrationTest {
     }
 
     @Test
-    @DisplayName("MCP endpoint rejects a normal API jwt")
+    @DisplayName("MCP endpoint rejects a normal API jwt, its audience is the REST API")
     void rejectsApiJwt() throws Exception {
         String jwt = jwtTokenGenerator.generateToken(USER);
 
         mockMvc.perform(initialize().header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -126,13 +126,13 @@ class McpSecurityIntegrationTest {
     }
 
     @Test
-    @DisplayName("REST API rejects an MCP token")
+    @DisplayName("REST API rejects an MCP token, its audience is the MCP endpoint")
     void apiRejectsMcpToken() throws Exception {
         String token = mcpTokenGenerator.generateToken(USER);
 
         mockMvc.perform(get(PathConfig.SUPERHEROES)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.abach42.superhero.login.token;
 
+import com.abach42.superhero.shared.security.AppConfiguration.PublicUrlProperties;
 import com.abach42.superhero.user.ApplicationUserService;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.stereotype.Service;
@@ -8,13 +9,13 @@ import org.springframework.stereotype.Service;
 public class JwtTokenGenerator extends AbstractTokenGenerator {
 
     public JwtTokenGenerator(ApplicationUserService applicationUserService,
-            JwtEncoder jwtEncoder) {
-        super(applicationUserService, jwtEncoder);
+            JwtEncoder jwtEncoder, PublicUrlProperties publicUrl) {
+        super(applicationUserService, jwtEncoder, publicUrl);
     }
 
     @Override
-    TokenPurpose getAllowedAction() {
-        return TokenPurpose.AUTH;
+    String getAudience(PublicUrlProperties publicUrl) {
+        return publicUrl.apiAudience();
     }
 
     @Override

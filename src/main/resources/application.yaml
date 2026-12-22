@@ -17,6 +17,8 @@ com.abach42.superhero:
     allow-credentials: false
     maxAge: 3600
   security:
+    # public base url, issuer and audiences of all tokens derive from it (set per deployment)
+    public-url: ${SUPERHERO_PUBLIC_URL:https://localhost:8443}
     jwt:
       # must be at least 256 bits,
       # caution: never commit key in production, consider to use env var

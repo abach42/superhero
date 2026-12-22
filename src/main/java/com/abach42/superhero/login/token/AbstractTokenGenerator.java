@@ -2,9 +2,12 @@ package com.abach42.superhero.login.token;
 
 import static com.abach42.superhero.login.authorization.JwtConfig.MAC_ALGORITHM;
 
+import com.abach42.superhero.shared.security.AppConfiguration.PublicUrlProperties;
 import com.abach42.superhero.user.ApplicationUserService;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -15,21 +18,26 @@ public abstract class AbstractTokenGenerator {
 
     public static final String CLAIM_AUTHORITIES = "authorities";
 
-    public static final String CLAIM_ALLOWED = "allowed";
-
     public final ApplicationUserService applicationUserService;
 
     private final JwtEncoder jwtEncoder;
 
+    private final PublicUrlProperties publicUrl;
+
     protected Instant now;
 
     public AbstractTokenGenerator(ApplicationUserService applicationUserService,
-            JwtEncoder jwtEncoder) {
+            JwtEncoder jwtEncoder, PublicUrlProperties publicUrl) {
         this.applicationUserService = applicationUserService;
         this.jwtEncoder = jwtEncoder;
+        this.publicUrl = publicUrl;
     }
 
-    abstract TokenPurpose getAllowedAction();
+    /**
+     * The only resource that accepts this token (claim {@code aud}), see
+     * {@link PublicUrlProperties}.
+     */
+    abstract String getAudience(PublicUrlProperties publicUrl);
 
     abstract int getExpirationMinutes();
 
@@ -37,12 +45,13 @@ public abstract class AbstractTokenGenerator {
         now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("self")
+                .issuer(publicUrl.issuer())
+                .audience(List.of(getAudience(publicUrl)))
+                .id(UUID.randomUUID().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(getExpirationMinutes(), ChronoUnit.MINUTES))
                 .subject(authentication.getName())
                 .claim(CLAIM_AUTHORITIES, getRole(authentication))
-                .claim(CLAIM_ALLOWED, getAllowedAction())
                 .build();
 
         return this.jwtEncoder.encode(

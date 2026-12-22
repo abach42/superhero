@@ -1,28 +1,30 @@
 package com.abach42.superhero.shared.security;
 
-import com.abach42.superhero.login.token.AbstractTokenGenerator;
-import com.abach42.superhero.login.token.TokenPurpose;
 import com.abach42.superhero.shared.api.PathConfig;
 import com.abach42.superhero.shared.security.AppConfiguration.CorsConfigurationProperties;
+import com.abach42.superhero.shared.security.AppConfiguration.PublicUrlProperties;
 import java.util.function.Function;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.authorization.AuthorizationDecision;
-import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+/**
+ * One filter chain per token audience (see {@link PublicUrlProperties}). Each chain decodes bearer
+ * tokens with a decoder for its own audience only, so an MCP token is rejected on the REST API, a
+ * refresh token everywhere but the refresh endpoint, and so on. A token of a wrong audience fails
+ * authentication (401).
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -31,7 +33,7 @@ public class SecurityConfig {
     @Order(1)
     SecurityFilterChain apiFilterChain(HttpSecurity http,
             Function<String, CorsConfigurationSource> generateCorsConfig,
-            Function<TokenPurpose, AuthorizationManager<RequestAuthorizationContext>> tokenAccess) {
+            Function<String, JwtDecoder> audienceJwtDecoder, PublicUrlProperties publicUrl) {
         String securityMatcherPattern = PathConfig.BASE_URI + "/**";
 
         http.csrf(AbstractHttpConfigurer::disable)
@@ -41,15 +43,9 @@ public class SecurityConfig {
                 .cors((cors) -> cors
                         .configurationSource(generateCorsConfig.apply(securityMatcherPattern)))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(PathConfig.BASE_URI + "/auth/refresh-token")
-                            .access(tokenAccess.apply(TokenPurpose.REFRESH))
-                        .requestMatchers(PathConfig.BASE_URI + "/**")
-                            .access(tokenAccess.apply(TokenPurpose.AUTH))
-                        .anyRequest().denyAll()
-                )
+                        .anyRequest().authenticated())
                 .oauth2ResourceServer((oauth2) -> oauth2
-                        .jwt(Customizer.withDefaults()))
-                .httpBasic(Customizer.withDefaults())
+                        .jwt(jwt -> jwt.decoder(audienceJwtDecoder.apply(publicUrl.apiAudience()))))
                 .headers((headers) -> headers
                         .frameOptions(FrameOptionsConfig::sameOrigin));
 
@@ -79,43 +75,47 @@ public class SecurityConfig {
     }
 
     /**
-     * MCP endpoint for AI clients. Accepts only a token of purpose {@link TokenPurpose#MCP}, so
-     * neither a short-lived JWT nor a refresh token can be used here, and an MCP token cannot be
-     * used on the REST API. Authorization happens here and not per tool, because MCP tool calls
-     * may run outside the request thread.
+     * Refresh endpoint. Accepts only a refresh token, its audience is this endpoint.
      */
     @Bean
     @Order(0)
-    SecurityFilterChain mcpFilterChain(HttpSecurity http,
-            Function<TokenPurpose, AuthorizationManager<RequestAuthorizationContext>> tokenAccess) {
+    SecurityFilterChain refreshFilterChain(HttpSecurity http,
+            Function<String, CorsConfigurationSource> generateCorsConfig,
+            Function<String, JwtDecoder> audienceJwtDecoder, PublicUrlProperties publicUrl) {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .securityMatcher(PathConfig.MCP, PathConfig.MCP + "/**")
+                .securityMatcher(PathConfig.AUTH + "/refresh-token")
+                .cors((cors) -> cors
+                        .configurationSource(generateCorsConfig.apply(PathConfig.AUTH + "/**")))
                 .authorizeHttpRequests(authorize -> authorize
-                        .anyRequest().access(tokenAccess.apply(TokenPurpose.MCP)))
+                        .anyRequest().authenticated())
                 .oauth2ResourceServer((oauth2) -> oauth2
-                        .jwt(Customizer.withDefaults()));
+                        .jwt(jwt -> jwt.decoder(
+                                audienceJwtDecoder.apply(publicUrl.refreshAudience()))));
 
         return http.build();
     }
 
     /**
-     * Determines access based on a given {@link TokenPurpose}. So a refresh token cannot be used to
-     * authorize a normal action, a jwt for authorization cannot be used to renew a token pair, but
-     * a refresh token may pass. <br/> Usage:
-     * httpSecurity.requestMatchers(...).access(tokenAccess.apply(TokenPurpose.AUTH))
+     * MCP endpoint for AI clients. Accepts only an MCP token, its audience is this endpoint.
+     * Authorization happens here and not per tool, because MCP tool calls may run outside the
+     * request thread.
      */
     @Bean
-    public Function<TokenPurpose, AuthorizationManager<RequestAuthorizationContext>> tokenAccess() {
-        return tokenPurpose -> (authentication, context) -> {
-            if (authentication.get() instanceof JwtAuthenticationToken jwtToken) {
-                String claimValue = jwtToken.getToken()
-                        .getClaimAsString(AbstractTokenGenerator.CLAIM_ALLOWED);
-                return new AuthorizationDecision(tokenPurpose.name().equals(claimValue));
-            }
-            return new AuthorizationDecision(false);
-        };
+    @Order(0)
+    SecurityFilterChain mcpFilterChain(HttpSecurity http,
+            Function<String, JwtDecoder> audienceJwtDecoder, PublicUrlProperties publicUrl) {
+        http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .securityMatcher(PathConfig.MCP, PathConfig.MCP + "/**")
+                .authorizeHttpRequests(authorize -> authorize
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer((oauth2) -> oauth2
+                        .jwt(jwt -> jwt.decoder(audienceJwtDecoder.apply(publicUrl.mcpAudience()))));
+
+        return http.build();
     }
 
     @Bean

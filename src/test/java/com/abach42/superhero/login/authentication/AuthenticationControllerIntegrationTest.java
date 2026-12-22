@@ -1,6 +1,7 @@
 package com.abach42.superhero.login.authentication;
 
 import static com.abach42.superhero.shared.api.PathConfig.AUTH;
+import static com.abach42.superhero.shared.api.PathConfig.SUPERHEROES;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -117,7 +118,7 @@ public class AuthenticationControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should forbid using access token for refresh endpoint")
+    @DisplayName("Should reject access token for refresh endpoint, its audience is the REST API")
     @WithUserDetails("user@example.com")
     void shouldRejectAccessTokenForRefreshEndpoint() throws Exception {
         TokenResponseDto tokenPair = getInitialToken();
@@ -129,7 +130,19 @@ public class AuthenticationControllerIntegrationTest {
         mockMvc.perform(get(uri)
                         .header(HttpHeaders.AUTHORIZATION,
                                 "Bearer " + tokenPair.access_token()))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Should reject refresh token for REST API, its audience is the refresh endpoint")
+    @WithUserDetails("user@example.com")
+    void shouldRejectRefreshTokenForRestApi() throws Exception {
+        TokenResponseDto tokenPair = getInitialToken();
+
+        mockMvc.perform(get(SUPERHEROES)
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + tokenPair.refresh_token()))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

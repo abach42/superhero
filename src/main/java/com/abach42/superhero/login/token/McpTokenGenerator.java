@@ -1,5 +1,6 @@
 package com.abach42.superhero.login.token;
 
+import com.abach42.superhero.shared.security.AppConfiguration.PublicUrlProperties;
 import com.abach42.superhero.user.ApplicationUserService;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.stereotype.Service;
@@ -14,13 +15,13 @@ public class McpTokenGenerator extends AbstractTokenGenerator {
     public static final int EXPIRATION_MINUTES = 30 * 24 * 60;
 
     public McpTokenGenerator(ApplicationUserService applicationUserService,
-            JwtEncoder jwtEncoder) {
-        super(applicationUserService, jwtEncoder);
+            JwtEncoder jwtEncoder, PublicUrlProperties publicUrl) {
+        super(applicationUserService, jwtEncoder, publicUrl);
     }
 
     @Override
-    TokenPurpose getAllowedAction() {
-        return TokenPurpose.MCP;
+    String getAudience(PublicUrlProperties publicUrl) {
+        return publicUrl.mcpAudience();
     }
 
     @Override

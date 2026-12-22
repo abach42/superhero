@@ -72,6 +72,16 @@ and provide localhost, TLS at port 8443.
 
    `login` and `mcp-token` accept Basic auth only. A bearer token (access, refresh or MCP token) is not read there and gets `401`, so no token can be traded for fresh ones. New tokens from a refresh token come from `refresh-token` only.
 
+   Each token is bound to one audience (claim `aud`) and is only accepted there, otherwise `401`:
+
+   | Token | `aud` |
+   |---|---|
+   | JWT | `{public-url}/api/v1` |
+   | Refresh token | `{public-url}/api/v1/auth/refresh-token` |
+   | MCP token | `{public-url}/mcp` |
+
+   Issuer (`iss`) is the public url. Set it per deployment by env var `SUPERHERO_PUBLIC_URL` (default `https://localhost:8443`), tokens of another url are rejected.
+
 3. Use JWT 
 
         GET https://localhost:8443/api/v1/superheroes HTTP/1.1

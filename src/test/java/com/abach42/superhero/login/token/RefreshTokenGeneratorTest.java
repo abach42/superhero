@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
+import com.abach42.superhero.shared.security.AppConfiguration.PublicUrlProperties;
 import com.abach42.superhero.user.ApplicationUser;
 import com.abach42.superhero.user.ApplicationUserService;
 import com.abach42.superhero.user.UserRole;
@@ -45,15 +46,15 @@ class RefreshTokenGeneratorTest {
 
     @BeforeEach
     void setUp() {
-        subject = new RefreshTokenGenerator(applicationUserService, jwtEncoder);
+        subject = new RefreshTokenGenerator(applicationUserService, jwtEncoder,
+                new PublicUrlProperties("https://localhost:8443"));
     }
 
     @Test
-    @DisplayName("should return REFRESH as allowed action")
-    void shouldReturnRefreshAsAllowedAction() {
-        TokenPurpose allowedAction = subject.getAllowedAction();
-
-        assertThat(allowedAction).isEqualTo(TokenPurpose.REFRESH);
+    @DisplayName("should be issued for the refresh endpoint only")
+    void shouldHaveAudience() {
+        assertThat(subject.getAudience(new PublicUrlProperties("https://localhost:8443")))
+                .isEqualTo("https://localhost:8443/api/v1/auth/refresh-token");
     }
 
     @Test
