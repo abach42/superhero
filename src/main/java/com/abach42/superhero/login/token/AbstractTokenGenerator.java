@@ -41,15 +41,24 @@ public abstract class AbstractTokenGenerator {
 
     abstract int getExpirationMinutes();
 
+    /**
+     * Hook for the token id (claim {@code jti}). Random by default, a subclass may store the token
+     * under this id to make it revocable.
+     */
+    String createTokenId(Authentication authentication, Instant issuedAt, Instant expiresAt) {
+        return UUID.randomUUID().toString();
+    }
+
     public String generateToken(Authentication authentication) {
         now = Instant.now();
+        Instant expiresAt = now.plus(getExpirationMinutes(), ChronoUnit.MINUTES);
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(publicUrl.issuer())
                 .audience(List.of(getAudience(publicUrl)))
-                .id(UUID.randomUUID().toString())
+                .id(createTokenId(authentication, now, expiresAt))
                 .issuedAt(now)
-                .expiresAt(now.plus(getExpirationMinutes(), ChronoUnit.MINUTES))
+                .expiresAt(expiresAt)
                 .subject(authentication.getName())
                 .claim(CLAIM_AUTHORITIES, getRole(authentication))
                 .build();

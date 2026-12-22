@@ -66,6 +66,7 @@ and provide localhost, TLS at port 8443.
 * Use AI contextual explained research `GET /api/v1/superheroes/team/contextual?task=clean up city from bad police officers&teamSize=5`
 
 * Use MCP at `https://localhost:8443/mcp` (read-only tools), token by `GET /api/v1/auth/mcp-token` (Basic auth, valid 30 days)
+  - List your MCP tokens by `GET /api/v1/auth/mcp-tokens`, revoke one by `DELETE /api/v1/auth/mcp-tokens/{id}` (both with JWT). A revoked token is rejected on `/mcp` at once.
 
 ## <img src="./src/main/resources/static/img/jwt_logo.svg" width="20"> Using JWT
 
@@ -127,6 +128,8 @@ and provide localhost, TLS at port 8443.
 * GET /api/v1/auth/login
 * GET /api/v1/auth/refresh-token
 * GET /api/v1/auth/mcp-token
+* GET /api/v1/auth/mcp-tokens
+* DELETE /api/v1/auth/mcp-tokens/{id}
 
 ### Superheroes
 * GET /api/v1/superheroes

@@ -30,6 +30,17 @@ GET {{domain}}/api/v1/auth/mcp-token HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{jwt}}
 
+### List my mcp tokens
+GET {{domain}}/api/v1/auth/mcp-tokens HTTP/1.1
+Accept: application/json
+Authorization: Bearer {{jwt}}
+
+> {% client.global.set("mcp-token-id", response.body.mcpTokens[0].id); %}
+
+### Revoke newest mcp token, it is rejected on /mcp from now on
+DELETE {{domain}}/api/v1/auth/mcp-tokens/{{mcp-token-id}} HTTP/1.1
+Authorization: Bearer {{jwt}}
+
 ### Get token User
 GET {{domain}}/api/v1/auth/login HTTP/1.1
 Authorization: Basic captain@example.com foobar

@@ -8,6 +8,15 @@ create TABLE application_user (
     deleted BOOLEAN DEFAULT false
 );
 
+create TABLE mcp_token (
+    id UUID PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES application_user(id) ON delete CASCADE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_used_at TIMESTAMP WITH TIME ZONE,
+    revoked_at TIMESTAMP WITH TIME ZONE
+);
+
 create TABLE superhero (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES application_user(id) ON delete CASCADE,

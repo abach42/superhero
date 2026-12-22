@@ -32,6 +32,16 @@ GET {{domain}}/api/v1/auth/mcp-token HTTP/1.1
 Accept: application/json
 Authorization: Bearer {{jwt}}
 
+### List my mcp tokens
+# @name mcpTokens
+GET {{domain}}/api/v1/auth/mcp-tokens HTTP/1.1
+Accept: application/json
+Authorization: Bearer {{jwt}}
+
+### Revoke newest mcp token, it is rejected on /mcp from now on
+DELETE {{domain}}/api/v1/auth/mcp-tokens/{{mcpTokens.response.body.$.mcpTokens[0].id}} HTTP/1.1
+Authorization: Bearer {{jwt}}
+
 ### Get token User
 #@name login
 GET {{domain}}/api/v1/auth/login HTTP/1.1
