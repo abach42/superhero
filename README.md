@@ -24,6 +24,12 @@ feature of spring boot).
 * AI search for similar skills and team recommendations
 * MCP server for AI clients
 
+### ✨ New for 2.2.0
+* Token purpose by audience: each token carries `iss`, `aud` and `jti` and is only accepted where it was issued for, otherwise `401` (was `403`)
+* Public url by env var `SUPERHERO_PUBLIC_URL`, JWT secret by env var `SUPERHERO_JWT_SECRET`
+* Swagger shows basic auth for `login` and `mcp-token`, bearer for `refresh-token`
+* Tokens issued before 2.2.0 are no longer valid, log in again and get a new MCP token
+
 ### 🐛 Fixed in 2.1.1
 * `login` and `mcp-token` accept Basic auth only, a bearer token can no longer get fresh tokens
 
