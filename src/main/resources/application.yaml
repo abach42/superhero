@@ -20,9 +20,9 @@ com.abach42.superhero:
     # public base url, issuer and audiences of all tokens derive from it (set per deployment)
     public-url: ${SUPERHERO_PUBLIC_URL:https://localhost:8443}
     jwt:
-      # must be at least 256 bits,
-      # caution: never commit key in production, consider to use env var
-      token-secret: ks9lg8pubax3ctmw9aq4pz4vduxllqq4
+      # must be at least 256 bits, default only for localhost,
+      # set env var SUPERHERO_JWT_SECRET in production
+      token-secret: ${SUPERHERO_JWT_SECRET:ks9lg8pubax3ctmw9aq4pz4vduxllqq4}
   database-cleanup-service:
     enabled: true
     erase-soft-deleted-at: "0 0 0 ? * SAT"

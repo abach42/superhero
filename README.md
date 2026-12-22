@@ -82,6 +82,8 @@ and provide localhost, TLS at port 8443.
 
    Issuer (`iss`) is the public url. Set it per deployment by env var `SUPERHERO_PUBLIC_URL` (default `https://localhost:8443`), tokens of another url are rejected.
 
+   Tokens are signed with a secret from env var `SUPERHERO_JWT_SECRET` (at least 256 bits). The default in `application.yaml` is for localhost only, set your own in production.
+
 3. Use JWT 
 
         GET https://localhost:8443/api/v1/superheroes HTTP/1.1
